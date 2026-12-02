@@ -33,6 +33,8 @@ test.group('Wallets / Topup / Initialize', (group) => {
       'not_logged_in',
       'amount_not_provided',
       'amount_not_number',
+      'amount_less_than_min',
+      'amount_greater_than_max',
       'no_profile',
       'no_wallet',
       'callback_url_not_provided',
@@ -95,7 +97,11 @@ test.group('Wallets / Topup / Initialize', (group) => {
           ? ''
           : condition === 'amount_not_number'
             ? 'five thousand'
-            : 5000
+            : condition === 'amount_less_than_min'
+              ? 5
+              : condition === 'amount_greater_than_max'
+                ? 1_000_005
+                : 5000
 
       const response = await client
         .post(route('api.v1.wallets.topup.initialize'))
@@ -129,6 +135,14 @@ test.group('Wallets / Topup / Initialize', (group) => {
 
         return response.assertBodyContains({
           errors: ['Amount must be a number.'],
+        })
+      }
+
+      if (condition === 'amount_less_than_min' || condition === 'amount_greater_than_max') {
+        response.assertStatus(422)
+
+        return response.assertBodyContains({
+          errors: ['Amount must be between 100 and 1,000,000.'],
         })
       }
 
