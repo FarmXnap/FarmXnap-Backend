@@ -21,6 +21,7 @@ import app from '@adonisjs/core/services/app'
 import User, { UserRolesEnum } from '#models/user'
 import { AccessToken } from '@adonisjs/auth/access_tokens'
 import env from '#start/env'
+import router from '@adonisjs/core/services/router'
 
 @inject()
 export default class WalletsController {
@@ -306,6 +307,12 @@ export default class WalletsController {
         balance: convertAmountToMainUnit(Number(wallet.balance)),
         locked_balance: convertAmountToMainUnit(Number(wallet.locked_balance)),
         available_balance: convertAmountToMainUnit(wallet.availableBalance),
+        links: {
+          initialize_topup: {
+            method: 'POST',
+            href: router.makeUrl('api.v1.wallets.topup.initialize'),
+          },
+        },
       },
     })
   }
