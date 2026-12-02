@@ -1300,7 +1300,7 @@ JSON
 ```json
 {
   "amount": "4000", // Amount in Main Unit (Naira)
-  "callback_url": "https://farmxnap.vercel.app/farmer/dashboard" // Frontend URL to redirect to from payment checkout screen
+  "callback_url": "https://farmxnap.vercel.app/farmer/dashboard/wallet" // Frontend URL to redirect to from payment checkout screen
 }
 ```
 
@@ -1331,7 +1331,12 @@ JSON
 
 ```json
 {
-  "errors": ["Amount is required.", "Amount must be a number.", "Callback URL is required."]
+  "errors": [
+    "Amount is required.",
+    "Amount must be a number.",
+    "Amount must be between 100 and 1,000,000.",
+    "Callback URL is required."
+  ]
 }
 ```
 
@@ -1471,7 +1476,10 @@ If the verification has already been processed by a webhook with a success event
     "currency": "NGN",
     "balance": 4000.0,
     "locked_balance": 1000.0,
-    "available_balance": 3000.0
+    "available_balance": 3000.0,
+    "links": {
+      "initialize_topup": { "method": "POST", "href": "/api/v1/wallets/topup/initialize" }
+    }
   }
 }
 ```
@@ -1508,7 +1516,7 @@ If the verification has already been processed by a webhook with a success event
 
 2. Return & Verification Handling:
 
-- When payment completes, Paystack redirects the browser back to the app with query parameters: `https://farm-xnap.vercel.app/dashboard?trxref=FXP-49C52AAD-1785477071905&reference=FXP-49C52AAD-1785477071905`
+- When payment completes, Paystack redirects the browser back to the app (from the `callback_url` you provided during initialization) with query parameters e.g.: If the `callback_url` was `https://farmxnap.vercel.app/farmer/dashboard/wallet`, then Paystack redirects to `https://farmxnap.vercel.app/farmer/dashboard/wallet?trxref=FXP-49C52AAD-1785477071905&reference=FXP-49C52AAD-1785477071905`
 
 - Extract Reference: On page load, check the URL query parameters for `reference` (or fallback to trxref).
 
