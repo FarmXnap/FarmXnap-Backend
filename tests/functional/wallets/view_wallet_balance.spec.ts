@@ -70,6 +70,12 @@ test.group('Wallets / View Wallet Balance', (group) => {
           balance: convertAmountToMainUnit(Number(wallet!.balance)),
           locked_balance: convertAmountToMainUnit(Number(wallet!.locked_balance)),
           available_balance: convertAmountToMainUnit(Number(wallet!.availableBalance)),
+          links: {
+            initialize_topup: {
+              method: 'POST',
+              href: '/api/v1/wallets/topup/initialize',
+            },
+          },
         },
       })
     })

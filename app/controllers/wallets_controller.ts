@@ -21,6 +21,7 @@ import app from '@adonisjs/core/services/app'
 import User, { UserRolesEnum } from '#models/user'
 import { AccessToken } from '@adonisjs/auth/access_tokens'
 import env from '#start/env'
+import router from '@adonisjs/core/services/router'
 
 @inject()
 export default class WalletsController {
@@ -36,12 +37,13 @@ export default class WalletsController {
 
     const { amount: amountInMainUnit, callback_url: callbackUrl } = await request.validate({
       schema: schema.create({
-        amount: schema.number(),
+        amount: schema.number([rules.range(100, 1_000_000)]), // IMPORTANT: Ensure that amount must not be less than 100, otherwise Paystack provider quirks...
         callback_url: schema.string([rules.trim(), rules.stripTags()]),
       }),
       messages: {
         'amount.required': 'Amount is required.',
         'amount.number': 'Amount must be a number.',
+        'amount.range': 'Amount must be between 100 and 1,000,000.',
         'callback_url.required': 'Callback URL is required.',
       },
     })
@@ -306,6 +308,12 @@ export default class WalletsController {
         balance: convertAmountToMainUnit(Number(wallet.balance)),
         locked_balance: convertAmountToMainUnit(Number(wallet.locked_balance)),
         available_balance: convertAmountToMainUnit(wallet.availableBalance),
+        links: {
+          initialize_topup: {
+            method: 'POST',
+            href: router.makeUrl('api.v1.wallets.topup.initialize'),
+          },
+        },
       },
     })
   }
