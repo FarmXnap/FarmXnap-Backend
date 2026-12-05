@@ -29,13 +29,17 @@ export default class PaymentsWorker implements AppWorker {
       password: env.get('REDIS_PASSWORD'),
       ...(app.inProduction ? { tls: {} } : {}),
       // keyPrefix: env.get('REDIS_PREFIX'), // DON'T add this
+      // because of error:
+      // Error: BullMQ: ioredis does not support ioredis prefixes, use the prefix option instead.
     }
+
+    const redisPrefix = env.get('REDIS_PREFIX')
 
     // Create the queue
     const paymentsQueueName = 'payments'
     this.#queue = new Queue(paymentsQueueName, {
       connection,
-      prefix: env.get('REDIS_PREFIX'), // ADD this instead.
+      prefix: redisPrefix, // ADD this instead.
       defaultJobOptions: {
         attempts: 5,
         backoff: {
@@ -81,7 +85,7 @@ export default class PaymentsWorker implements AppWorker {
           throw error // Re-throw error for retry attempt.
         }
       },
-      { connection }
+      { connection, prefix: redisPrefix }
     )
 
     this.#worker.on('error', (error) => {
