@@ -26,11 +26,13 @@ export default class BackupsWorker implements AppWorker {
       ...(app.inProduction ? { tls: {} } : {}),
     }
 
+    const redisPrefix = env.get('REDIS_PREFIX')
+
     // Create the queue
     const backupsQueueName = 'backups'
     this.#queue = new Queue(backupsQueueName, {
       connection,
-      prefix: env.get('REDIS_PREFIX'),
+      prefix: redisPrefix,
       defaultJobOptions: {
         attempts: 3,
         backoff: {
@@ -73,7 +75,10 @@ export default class BackupsWorker implements AppWorker {
           throw error // Re-throw error for retry attempt.
         }
       },
-      { connection }
+      {
+        connection,
+        prefix: redisPrefix,
+      }
     )
 
     this.#worker.on('error', (error) => {
@@ -81,14 +86,18 @@ export default class BackupsWorker implements AppWorker {
     })
 
     // Add a job to the queue
-    await this.#queue.add(
-      dbBackupsJobName,
-      {},
-      {
-        repeat: { pattern: '0 0 * * *' /** Every day at midnight (server time) */ },
-        jobId: dbBackupsJobName,
-      }
-    )
+    const isBackupEnabled = env.get('DB_BACKUP_ENABLED') === true
+
+    if (isBackupEnabled) {
+      await this.#queue.add(
+        dbBackupsJobName,
+        {},
+        {
+          repeat: { pattern: '0 0 * * *' /** Every day at midnight (server time) */ },
+          jobId: dbBackupsJobName,
+        }
+      )
+    }
 
     return { queueName: this.#queueName, queue: this.#queue, worker: this.#worker }
   }

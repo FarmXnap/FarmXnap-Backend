@@ -10,6 +10,11 @@ import BaseService from './base_service.js'
 
 export default class DatabaseBackupService extends BaseService {
   public async run() {
+    const isBackupEnabled = env.get('DB_BACKUP_ENABLED') === true
+    if (!isBackupEnabled) {
+      return
+    }
+
     const user = env.get('DB_USER')
     const host = env.get('DB_HOST')
     const port = env.get('DB_PORT')
