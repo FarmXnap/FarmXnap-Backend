@@ -81,14 +81,18 @@ export default class BackupsWorker implements AppWorker {
     })
 
     // Add a job to the queue
-    await this.#queue.add(
-      dbBackupsJobName,
-      {},
-      {
-        repeat: { pattern: '0 0 * * *' /** Every day at midnight (server time) */ },
-        jobId: dbBackupsJobName,
-      }
-    )
+    const isBackupEnabled = env.get('DB_BACKUP_ENABLED') === true
+
+    if (isBackupEnabled) {
+      await this.#queue.add(
+        dbBackupsJobName,
+        {},
+        {
+          repeat: { pattern: '0 0 * * *' /** Every day at midnight (server time) */ },
+          jobId: dbBackupsJobName,
+        }
+      )
+    }
 
     return { queueName: this.#queueName, queue: this.#queue, worker: this.#worker }
   }

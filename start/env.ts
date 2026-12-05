@@ -49,6 +49,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_BACKUP_AWS_ACCESS_KEY_ID: Env.schema.string(),
   DB_BACKUP_AWS_SECRET_ACCESS_KEY: Env.schema.string(),
   DB_BACKUP_S3_BUCKET: Env.schema.string(),
+  DB_BACKUP_ENABLED: Env.schema.boolean(),
   GEMINI_API_KEY: Env.schema.string(),
   INTERSWITCH_MERCHANT_CODE: Env.schema.string(),
   INTERSWITCH_PAY_ITEM_ID: Env.schema.string(),
