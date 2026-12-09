@@ -94,6 +94,7 @@ test.group('Farmer Profiles / Store', (group) => {
         message: 'You have successfully registered as a farmer.',
         data: {
           user: { id: user!.id, role: UserRolesEnum.Farmer },
+          farmerProfile: { id: user.farmerProfile.id },
           links: {
             view: {
               method: 'GET',

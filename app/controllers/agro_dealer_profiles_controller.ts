@@ -142,6 +142,9 @@ export default class AgroDealerProfilesController {
           id: user.id,
           role: user.role,
         },
+        agroDealerProfile: {
+          id: user.agroDealerProfile.id,
+        },
         links: {
           view: {
             method: 'GET',

@@ -75,10 +75,22 @@ export default class AuthController {
       .preload('OTP', (otpQuery) => {
         otpQuery.select(['code'])
       })
+      .preload('farmerProfile', (farmerProfileQuery) => {
+        farmerProfileQuery.select('id')
+      })
+      .preload('agroDealerProfile', (agroDealerProfileQuery) => {
+        agroDealerProfileQuery.select('id')
+      })
       .first()
 
     if (!user || !user.OTP || !(await hash.verify(user.OTP.code, otpCode))) {
       return response.unauthorized({ error: 'Invalid phone number or OTP.' })
+    }
+
+    const profileId = user.farmerProfile?.id ?? user.agroDealerProfile?.id
+
+    if (!profileId) {
+      return response.notFound({ error: 'User not found. Complete your profile registration.' })
     }
 
     const token = await User.accessTokens.create(user)
@@ -91,6 +103,9 @@ export default class AuthController {
           id: user.id,
           phone_number: user.phone_number,
           role: user.role,
+        },
+        profile: {
+          id: profileId,
         },
       },
     })
