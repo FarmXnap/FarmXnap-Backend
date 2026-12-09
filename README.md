@@ -133,10 +133,13 @@ JSON
       "id": "hbj6l649zdfw0jc425yu5d9y",
       "role": "farmer"
     },
+    "farmerProfile": {
+      "id": "x08f79tom3cvy2lvl30lxs52"
+    },
     "links": {
       "view": {
         "method": "GET",
-        "href": "/api/v1/users/hbj6l649zdfw0jc425yu5d9y/farmers/hbj6l649zdfw0jc425yu5d9y"
+        "href": "/api/v1/users/hbj6l649zdfw0jc425yu5d9y/farmer_profiles/x08f79tom3cvy2lvl30lxs52"
       }
     }
   }
@@ -229,6 +232,9 @@ JSON
     "user": {
       "id": "hbj6l649zdfw0jc425yu5d9y",
       "role": "agrodealer"
+    },
+    "agroDealerProfile": {
+      "id": "hbj6l649zdfw0jc425yu5d9y"
     },
     "links": {
       "view": {
@@ -457,6 +463,9 @@ JSON
       "id": "clx1234567890abcdefg",
       "role": "farmer",
       "phone_number": "8012345678"
+    },
+    "profile": {
+      "id": "x08f79tom3cvy2lvl30lxs52"
     }
   }
 }
@@ -477,6 +486,14 @@ JSON
 ```json
 {
   "error": "Invalid phone number or OTP."
+}
+```
+
+404 (Not Found)
+
+```json
+{
+  "error": "User not found. Complete your profile registration."
 }
 ```
 

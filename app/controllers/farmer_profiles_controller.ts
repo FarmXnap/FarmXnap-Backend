@@ -112,6 +112,9 @@ export default class FarmerProfilesController {
           id: user.id,
           role: user.role,
         },
+        farmerProfile: {
+          id: user.farmerProfile.id,
+        },
         links: {
           view: {
             method: 'GET',
@@ -120,9 +123,6 @@ export default class FarmerProfilesController {
               user.farmerProfile.id,
             ]),
           },
-          /**
-           * @todo: link to topup wallet or show wallet bal
-           */
         },
       },
     })
@@ -168,9 +168,6 @@ export default class FarmerProfilesController {
         phone_number: user.phone_number,
         role: user.role,
         farmerProfile: user.farmerProfile,
-        /**
-         * @todo: Decide whether to return the crop scan store endpoint in links.
-         */
       },
     })
   }

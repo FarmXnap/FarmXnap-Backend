@@ -131,6 +131,7 @@ test.group('AgroDealer Profiles / Store', (group) => {
         message: 'You have successfully registered as an agro-dealer.',
         data: {
           user: { id: user!.id, role: UserRolesEnum.AgroDealer },
+          agroDealerProfile: { id: user.agroDealerProfile.id },
           links: {
             view: {
               method: 'GET',

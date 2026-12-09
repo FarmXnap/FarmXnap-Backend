@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import User, { UserRolesEnum } from '#models/user'
 import hash from '@adonisjs/core/services/hash'
 import OTP from '#models/otp'
+import { UserFactory } from '#database/factories/user_factory'
 
 test.group('Auth / Login', (group) => {
   group.each.setup(async () => {
@@ -69,7 +70,12 @@ test.group('Auth / Login', (group) => {
        */
     ] as const)
     .run(async ({ assert, client, route }, condition) => {
-      const user = await User.create({ phone_number: '+2348012345678', role: UserRolesEnum.Farmer })
+      const user = await UserFactory.merge({
+        phone_number: '+2348012345678',
+        role: UserRolesEnum.Farmer,
+      })
+        .with('farmerProfile')
+        .create()
 
       const otpCode = '123456'
 
@@ -95,6 +101,8 @@ test.group('Auth / Login', (group) => {
 
       response.assertStatus(200)
 
+      await user.load('farmerProfile')
+
       response.assertBodyContains({
         message: 'Login successful.',
         data: {
@@ -102,6 +110,9 @@ test.group('Auth / Login', (group) => {
             id: user.id,
             role: user.role,
             phone_number: user.phone_number,
+          },
+          profile: {
+            id: user.farmerProfile.id,
           },
         },
       })
